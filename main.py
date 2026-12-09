@@ -29,16 +29,39 @@ Why this call, grounded in the tape as of 9 December 2026 (~08:30 WIB):
 """
 import os
 
-_CALL = (
-    "ETH falls tomorrow: November CPI prints above 3.7% year-on-year "
-    "at 08:30 ET, extending the ETF-outflow selloff toward $1,370. "
-    "Wrong if ETH trades above $1,512."
-)
+# Named parts of the call, joined by build_call() into the final string.
+# Keeping the pieces separate makes the direction, catalyst, flow and
+# invalidation each independently checkable against the tape.
+DIRECTION = "ETH falls tomorrow"
+CATALYST = "November CPI prints above 3.7% year-on-year at 08:30 ET"
+FLOW = "extending the ETF-outflow selloff toward $1,370"
+INVALIDATION = "Wrong if ETH trades above $1,512"
+
+EXPECTED_LENGTH = 159
 
 
 def build_call():
-    """Return the price call, exactly 159 characters."""
-    return _CALL
+    """Assemble the price call from its named parts.
+
+    Sentence one states the direction, the CPI catalyst and the flow
+    behind the move; sentence two states the single invalidation price.
+    Returns exactly 159 characters.
+    """
+    first_sentence = "{direction}: {catalyst}, {flow}.".format(
+        direction=DIRECTION,
+        catalyst=CATALYST,
+        flow=FLOW,
+    )
+    call = "{first} {invalidation}.".format(
+        first=first_sentence,
+        invalidation=INVALIDATION,
+    )
+    if len(call) != EXPECTED_LENGTH:
+        raise ValueError(
+            "call length changed: expected %d, got %d"
+            % (EXPECTED_LENGTH, len(call))
+        )
+    return call
 
 
 def main():
